@@ -1,0 +1,4 @@
+#Signals start of yaml document
+---
+#We put 0s in order to prevent errors from occurring and would just send a string of 0s.
+student_id_last4: "0000"

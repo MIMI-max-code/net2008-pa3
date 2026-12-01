@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PA3 Report</title>
+</head>
+<body>
+  <h1>PA3 Report Log Summary</h1>
+  <p>Student {{ student_id_last4 }}</p>
+  {#summary_raw.content is the registers value from the slurp module and content pulls the data from that key,b64decode decodes it into readable text and from_json converts the text to json key since Jinja cant read plain text#}
+  <p>Total Requests: {{ (summary_raw.content | b64decode | from_json).total_requests }}</p>
+</body>
+</html>

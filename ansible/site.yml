@@ -1,0 +1,49 @@
+---
+- name: Bootstrap Play that installs Python into pa3-report container
+  hosts: report
+  gather_facts: false
+  tasks:
+    - name: Install Python3
+      # First command tests to see if python is already installed, if it is not, it goes to "or" and installs python, if it is installed, skip
+      ansible.builtin.raw: test -e /usr/bin/python3 || (apt-get update && apt-get install -y --no-install-recommends python3)
+      register: python_install
+      changed_when: "'Setting up python3' in python_install.stdout"
+
+- name: Configuration and handler of nginx
+  hosts: report
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true # Refreshes package index if cache is stale
+        cache_valid_time: 3600 # Skips cache refresh within an hour ensuring no change
+
+    - name: Read summary.json file from container
+      ansible.builtin.slurp:
+        src: /out/summary.json
+      register: summary_raw
+
+    - name: Copy template to nginxsite
+      ansible.builtin.template:
+        src: templates/site.conf.j2
+        dest: /etc/nginx/sites-enabled/default
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Publish the home page from a template
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: /var/www/html/index.html
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Make sure nginx is running
+      ansible.builtin.command:
+        cmd: nginx
+        creates: /run/nginx.pid
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.command:
+        cmd: nginx -s reload
